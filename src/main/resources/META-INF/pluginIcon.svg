@@ -1,0 +1,75 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="150%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1" flood-color="#000000" flood-opacity="0.25"/>
+    </filter>
+    <!-- Sky gradient -->
+    <linearGradient id="sky" x1="20" y1="0" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5BA3D9" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#5BA3D9" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky background -->
+  <rect x="0" y="0" width="40" height="22" fill="url(#sky)"/>
+
+  <!-- Clouds -->
+  <g opacity="0.55">
+    <!-- Cloud left -->
+    <ellipse cx="8" cy="5" rx="5" ry="2.5" fill="#B8D8F0"/>
+    <ellipse cx="11" cy="4" rx="4" ry="2" fill="#C8E2F8"/>
+    <ellipse cx="5.5" cy="4.5" rx="3" ry="1.8" fill="#C0DCF2"/>
+    <!-- Cloud right -->
+    <ellipse cx="31" cy="7" rx="5.5" ry="2.5" fill="#B8D8F0"/>
+    <ellipse cx="34" cy="6" rx="3.5" ry="2" fill="#C8E2F8"/>
+    <ellipse cx="28" cy="6.5" rx="3.5" ry="1.8" fill="#C0DCF2"/>
+    <!-- Small wisp center -->
+    <ellipse cx="19" cy="3" rx="3" ry="1.2" fill="#C8E2F8"/>
+  </g>
+
+  <!-- WildFly insect (stylized fly/dragonfly) -->
+  <g filter="url(#shadow)">
+    <!-- Body - narrow thorax tapering to point -->
+    <path d="M20 8 C21 8 22 9.5 22 11 L21.2 20 C21 21.5 20.5 23 20 24
+             C19.5 23 19 21.5 18.8 20 L18 11 C18 9.5 19 8 20 8Z"
+          fill="#8BA4B8"/>
+    <!-- Body center highlight -->
+    <path d="M20 9 C20.5 9 21 10 21 11 L20.5 19 C20.3 20.5 20.2 21 20 22
+             C19.8 21 19.7 20.5 19.5 19 L19 11 C19 10 19.5 9 20 9Z"
+          fill="#A8C0D0"/>
+
+    <!-- Wing upper-left 1 (long, thin) -->
+    <path d="M19 11 C17 9 13 6 8 3.5 C8.5 4.5 10 6.5 13 9 C15.5 11 17.5 11.5 19 11.5Z"
+          fill="#7A95A8" opacity="0.85"/>
+    <!-- Wing upper-left 2 -->
+    <path d="M18.5 12.5 C16 11 11 8.5 5 7 C6 8.5 9 10.5 13 12 C15.5 13 17.5 13 18.5 12.5Z"
+          fill="#6E8999" opacity="0.75"/>
+
+    <!-- Wing upper-right 1 (long, thin) -->
+    <path d="M21 11 C23 9 27 6 32 3.5 C31.5 4.5 30 6.5 27 9 C24.5 11 22.5 11.5 21 11.5Z"
+          fill="#7A95A8" opacity="0.85"/>
+    <!-- Wing upper-right 2 -->
+    <path d="M21.5 12.5 C24 11 29 8.5 35 7 C34 8.5 31 10.5 27 12 C24.5 13 22.5 13 21.5 12.5Z"
+          fill="#6E8999" opacity="0.75"/>
+
+    <!-- Head -->
+    <circle cx="20" cy="7.5" r="1.5" fill="#6B8598"/>
+  </g>
+
+  <!-- Screwdriver (10 degrees tip-down) -->
+  <g filter="url(#shadow)" transform="rotate(10, 20, 31)">
+    <!-- Blade -->
+    <rect x="18" y="30" width="16" height="2.4" rx="0.3" fill="#A0ADB8"/>
+    <!-- Blade tip (flat-head) -->
+    <path d="M34 30 L36 30.5 L36 32 L34 32.4Z" fill="#8093A0"/>
+    <!-- Shaft-handle junction -->
+    <rect x="16" y="29.5" width="2.5" height="3.4" rx="0.5" fill="#C0C8D0"/>
+    <!-- Handle -->
+    <rect x="5" y="29.2" width="11.5" height="4" rx="2" fill="#E8A030"/>
+    <!-- Handle grip lines -->
+    <line x1="7" y1="30" x2="7" y2="32.4" stroke="#D08820" stroke-width="0.6"/>
+    <line x1="9" y1="29.8" x2="9" y2="32.6" stroke="#D08820" stroke-width="0.6"/>
+    <line x1="11" y1="29.8" x2="11" y2="32.6" stroke="#D08820" stroke-width="0.6"/>
+    <line x1="13" y1="30" x2="13" y2="32.4" stroke="#D08820" stroke-width="0.6"/>
+  </g>
+</svg>
