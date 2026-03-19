@@ -73,10 +73,12 @@ class WildFlyExtRunConfigExtension : RunConfigurationExtension() {
         runnerSettings: RunnerSettings?
     ) {
         val settings = configuration.getUserData(SETTINGS_KEY) ?: return
-        log.info("updateJavaParameters called for ${configuration.name}, profile=${settings.profile}")
+        val home = WildFlyDetector.resolveHome(configuration)
+        val serverType = WildFlyDetector.detect(home)
+        log.info("updateJavaParameters called for ${configuration.name}, profile=${settings.profile}, serverType=$serverType")
         params.vmParametersList.add("-Xms${settings.xms}")
         params.vmParametersList.add("-Xmx${settings.xmx}")
-        if (settings.profile.isNotBlank()) {
+        if (serverType != ServerType.JBOSS_LEGACY && settings.profile.isNotBlank()) {
             params.vmParametersList.add("-Djboss.server.default.config=${settings.profile}")
         }
         for (dp in settings.systemProperties) {
@@ -93,13 +95,13 @@ class WildFlyExtRunConfigExtension : RunConfigurationExtension() {
         runnerId: String
     ) {
         val settings = configuration.getUserData(SETTINGS_KEY) ?: return
-        log.info("patchCommandLine called for ${configuration.name}")
+        val home = WildFlyDetector.resolveHome(configuration)
+        val serverType = WildFlyDetector.detect(home)
+        log.info("patchCommandLine called for ${configuration.name}, serverType=$serverType")
 
-        // Set JAVA_OPTS env var so standalone.sh picks it up
         val javaOpts = buildString {
             append("-Xms${settings.xms} -Xmx${settings.xmx}")
-            // Profile via system property
-            if (settings.profile.isNotBlank()) {
+            if (serverType != ServerType.JBOSS_LEGACY && settings.profile.isNotBlank()) {
                 append(" -Djboss.server.default.config=${settings.profile}")
             }
             for (dp in settings.systemProperties) {
