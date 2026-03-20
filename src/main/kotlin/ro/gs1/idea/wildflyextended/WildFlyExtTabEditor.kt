@@ -1,8 +1,6 @@
 package ro.gs1.idea.wildflyextended
 
 import com.intellij.execution.configurations.RunConfigurationBase
-import com.intellij.javaee.appServers.run.configuration.CommonModel
-import com.intellij.javaee.oss.server.JavaeePersistentData
 import com.intellij.openapi.options.SettingsEditor
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.ui.components.JBTextField
@@ -30,9 +28,18 @@ class WildFlyExtTabEditor : SettingsEditor<RunConfigurationBase<*>>() {
     private val commandPreview = JTextArea(4, 80)
     private var currentWildFlyHome: String = ""
     private var updatingPreview = false
+    private var currentServerType: ServerType = ServerType.UNKNOWN
+    private val serverTypeLabel = JLabel()
+    private lateinit var profileRow: JPanel
+    private lateinit var profileStrut: java.awt.Component
 
     init {
-        detectButton.addActionListener { detectProfiles() }
+        detectButton.addActionListener {
+            updateServerType()
+            if (currentServerType != ServerType.JBOSS_LEGACY) {
+                detectProfiles()
+            }
+        }
         commandPreview.isEditable = false
         commandPreview.lineWrap = true
         commandPreview.wrapStyleWord = true
@@ -50,18 +57,16 @@ class WildFlyExtTabEditor : SettingsEditor<RunConfigurationBase<*>>() {
         paramsTableModel.addTableModelListener { onChange.run() }
     }
 
-    private fun getWildFlyHome(config: RunConfigurationBase<*>): String {
-        try {
-            if (config is CommonModel) {
-                val server = config.applicationServer ?: return ""
-                val data = server.persistentData
-                if (data is JavaeePersistentData && !data.HOME.isNullOrBlank()) {
-                    return data.HOME
-                }
-            }
-        } catch (_: Exception) {
+    private fun updateServerType() {
+        currentServerType = WildFlyDetector.detect(currentWildFlyHome)
+        serverTypeLabel.text = when (currentServerType) {
+            ServerType.WILDFLY -> MyMessageBundle.message("editor.server.type.wildfly")
+            ServerType.JBOSS_LEGACY -> MyMessageBundle.message("editor.server.type.jboss.legacy")
+            ServerType.UNKNOWN -> MyMessageBundle.message("editor.server.type.unknown")
         }
-        return ""
+        val showProfile = currentServerType != ServerType.JBOSS_LEGACY
+        profileRow.isVisible = showProfile
+        profileStrut.isVisible = showProfile
     }
 
     private fun detectProfiles() {
@@ -102,7 +107,7 @@ class WildFlyExtTabEditor : SettingsEditor<RunConfigurationBase<*>>() {
                 settings.systemProperties.add(WildFlyExtSettings.DParam(key, value))
             }
         }
-        commandPreview.text = settings.buildCommandPreview(currentWildFlyHome)
+        commandPreview.text = settings.buildCommandPreview(currentWildFlyHome, currentServerType)
         } finally {
             updatingPreview = false
         }
@@ -111,10 +116,13 @@ class WildFlyExtTabEditor : SettingsEditor<RunConfigurationBase<*>>() {
     override fun resetEditorFrom(config: RunConfigurationBase<*>) {
         val settings = config.getUserData(WildFlyExtRunConfigExtension.SETTINGS_KEY)
             ?: WildFlyExtSettings()
-        currentWildFlyHome = getWildFlyHome(config)
+        currentWildFlyHome = WildFlyDetector.resolveHome(config)
+        updateServerType()
         xmsField.text = settings.xms.removeSuffix("m")
         xmxField.text = settings.xmx.removeSuffix("m")
-        detectProfiles()
+        if (currentServerType != ServerType.JBOSS_LEGACY) {
+            detectProfiles()
+        }
         profileCombo.selectedItem = settings.profile
         paramsTableModel.rowCount = 0
         for (dp in settings.systemProperties) {
@@ -145,8 +153,12 @@ class WildFlyExtTabEditor : SettingsEditor<RunConfigurationBase<*>>() {
         val panel = JPanel()
         panel.layout = BoxLayout(panel, BoxLayout.Y_AXIS)
 
-        // Profile row
-        val profileRow = JPanel(BorderLayout(5, 0))
+        // Server type label
+        serverTypeLabel.border = BorderFactory.createEmptyBorder(0, 0, 5, 0)
+        panel.add(serverTypeLabel)
+
+        // Profile row (stored as field for visibility toggling)
+        profileRow = JPanel(BorderLayout(5, 0))
         profileRow.add(JLabel(MyMessageBundle.message("editor.profile.label")), BorderLayout.WEST)
         val profilePanel = JPanel(BorderLayout(5, 0))
         profilePanel.add(profileCombo, BorderLayout.CENTER)
@@ -154,7 +166,8 @@ class WildFlyExtTabEditor : SettingsEditor<RunConfigurationBase<*>>() {
         profileRow.add(profilePanel, BorderLayout.CENTER)
         profileRow.maximumSize = Dimension(Int.MAX_VALUE, profileCombo.preferredSize.height)
         panel.add(profileRow)
-        panel.add(Box.createVerticalStrut(10))
+        profileStrut = Box.createVerticalStrut(10)
+        panel.add(profileStrut)
 
         // Memory section
         val memoryPanel = JPanel(FlowLayout(FlowLayout.LEFT, 5, 0))

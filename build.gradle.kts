@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "ro.gs1.idea"
-version = "1.0.0"
+version = "1.1.0"
 
 repositories {
     mavenCentral()
@@ -37,10 +37,30 @@ intellijPlatform {
         }
 
         changeNotes = """
-            Initial version
+            <h3>1.1.0</h3>
+            <ul>
+                <li><b>Server type detection</b> — automatically detects WildFly vs legacy JBoss AS
+                    by checking for <code>bin/standalone.sh</code> or <code>bin/run.sh</code></li>
+                <li><b>Server type label</b> — shows "Server: WildFly", "Server: JBoss AS", or
+                    "Server: Unknown" at the top of the settings tab</li>
+                <li><b>Adaptive UI</b> — hides the profile selector for legacy JBoss AS servers
+                    (which don't have <code>standalone/configuration/</code> profiles)</li>
+                <li><b>Command preview</b> — shows <code>run.sh</code> for legacy JBoss,
+                    <code>standalone.sh</code> for WildFly; omits profile <code>-D</code> param
+                    for legacy servers</li>
+                <li><b>Publishing support</b> — added JetBrains Marketplace publishing configuration</li>
+            </ul>
+            <h3>1.0.0</h3>
+            <ul>
+                <li>Initial release: profile selector, memory settings, system properties table,
+                    live command preview</li>
+            </ul>
         """.trimIndent()
     }
 
+    publishing {
+        token = providers.gradleProperty("intellijPublishToken")
+    }
 }
 
 tasks {
