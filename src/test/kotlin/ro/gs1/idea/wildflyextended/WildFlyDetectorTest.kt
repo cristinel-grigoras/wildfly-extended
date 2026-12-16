@@ -60,4 +60,19 @@ class WildFlyDetectorTest {
 
         assertEquals(ServerType.WILDFLY, WildFlyDetector.detect(home.absolutePath))
     }
+
+    @Test
+    fun `detect returns WILDFLY when only jboss-modules jar exists`() {
+        val home = tempDir.newFolder("wf-nosh")
+        java.io.File(home, "jboss-modules.jar").writeText("")
+        assertEquals(ServerType.WILDFLY, WildFlyDetector.detect(home.absolutePath))
+    }
+
+    @Test
+    fun `detect returns JBOSS_LEGACY when only bin run jar exists`() {
+        val home = tempDir.newFolder("jb-nosh")
+        java.io.File(home, "bin").mkdirs()
+        java.io.File(home, "bin/run.jar").writeText("")
+        assertEquals(ServerType.JBOSS_LEGACY, WildFlyDetector.detect(home.absolutePath))
+    }
 }
