@@ -30,9 +30,9 @@ class WildFlyExtSettingsEditor(private val project: Project) : SettingsEditor<Wi
 
     init {
         wildFlyHomeField.addBrowseFolderListener(
-            MyMessageBundle.message("editor.wildfly.home.label"),
-            null, project,
+            project,
             FileChooserDescriptorFactory.createSingleFolderDescriptor()
+                .withTitle(MyMessageBundle.message("editor.wildfly.home.label"))
         )
         openBrowserCheckbox.addActionListener { browserUrlField.isEnabled = openBrowserCheckbox.isSelected }
         populateJdkCombo()
