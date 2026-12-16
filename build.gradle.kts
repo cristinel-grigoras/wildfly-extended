@@ -1,3 +1,5 @@
+import java.io.File
+
 plugins {
     id("java")
     id("org.jetbrains.kotlin.jvm") version "2.1.20"
@@ -5,7 +7,7 @@ plugins {
 }
 
 group = "ro.gs1.idea"
-version = "1.1.0"
+version = "2.0.0"
 
 repositories {
     mavenCentral()
@@ -18,12 +20,10 @@ repositories {
 // Read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin.html
 dependencies {
     intellijPlatform {
-        local("/home/grigoras/idea-IU-253.31033.145")
+        // Build against the lowest supported IDE (sinceBuild 252); no Ultimate-only plugins are needed anymore
+        intellijIdeaUltimate("2025.2.1")
         testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.Platform)
-        bundledPlugin("com.intellij.javaee")
-        bundledPlugin("com.intellij.javaee.app.servers.integration")
-        bundledPlugin("com.intellij.database")
-        bundledPlugin("JBoss")
+        bundledPlugin("com.intellij.java")
     }
     testImplementation("junit:junit:4.13.2")
     testImplementation("com.intellij.remoterobot:remote-robot:0.11.23")
@@ -37,6 +37,15 @@ intellijPlatform {
         }
 
         changeNotes = """
+            <h3>2.0.0</h3>
+            <ul>
+                <li><b>No JBoss plugin dependency</b> — the retired bundled JBoss/WildFly plugin is replaced by
+                    a standalone <i>WildFly Extended</i> run configuration (works without Java EE plugins)</li>
+                <li><b>Direct Java launch</b> — WildFly via <code>jboss-modules.jar</code>, legacy JBoss AS via
+                    <code>bin/run.jar</code> (<code>org.jboss.Main</code>)</li>
+                <li><b>Deployment and Logs tabs</b> — deploy artifacts/external files before start, tail
+                    <code>server.log</code></li>
+            </ul>
             <h3>1.1.0</h3>
             <ul>
                 <li><b>Server type detection</b> — automatically detects WildFly vs legacy JBoss AS
@@ -72,11 +81,12 @@ tasks {
 
     // Copy the IDE license into the sandbox so com.intellij.modules.ultimate is not disabled
     runIde {
+        // Capture only CC-serializable values (no script references) for the action below
+        val sandboxConfigDir = sandboxConfigDirectory
+        val licenseSource = File(System.getProperty("user.home"), ".config/JetBrains/IntelliJIdea2025.3/idea.key")
         doFirst {
-            val sandboxConfig = sandboxConfigDirectory.get().asFile
-            val licenseSource = file(System.getProperty("user.home") + "/.config/JetBrains/IntelliJIdea2025.3/idea.key")
             if (licenseSource.exists()) {
-                licenseSource.copyTo(sandboxConfig.resolve("idea.key"), overwrite = true)
+                licenseSource.copyTo(sandboxConfigDir.get().asFile.resolve("idea.key"), overwrite = true)
             }
         }
     }
@@ -125,11 +135,12 @@ intellijPlatformTesting {
                     )
                 }
                 // Copy the IDE license into the sandbox
+                // Capture only CC-serializable values (no script references) for the action below
+                val sandboxConfigDir = sandboxConfigDirectory
+                val licenseSource = File(System.getProperty("user.home"), ".config/JetBrains/IntelliJIdea2025.3/idea.key")
                 doFirst {
-                    val sandboxConfig = sandboxConfigDirectory.get().asFile
-                    val licenseSource = file(System.getProperty("user.home") + "/.config/JetBrains/IntelliJIdea2025.3/idea.key")
                     if (licenseSource.exists()) {
-                        licenseSource.copyTo(sandboxConfig.resolve("idea.key"), overwrite = true)
+                        licenseSource.copyTo(sandboxConfigDir.get().asFile.resolve("idea.key"), overwrite = true)
                     }
                 }
             }
@@ -145,3 +156,4 @@ kotlin {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
     }
 }
+

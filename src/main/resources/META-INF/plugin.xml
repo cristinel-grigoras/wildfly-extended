@@ -5,38 +5,37 @@
     <vendor url="https://www.gs1.ro">GS1 Data Systems SRL</vendor>
 
     <description><![CDATA[
-        <p>Adds an extra <b>WildFly Extended</b> tab to the bundled JBoss/WildFly Server run configuration,
-        giving you fine-grained control over JVM and server settings without editing shell scripts or
-        environment variables manually.</p>
+        <p>Launches WildFly / JBoss application server directly via <code>java</code> + <code>jboss-modules.jar</code>,
+        bypassing <code>standalone.sh</code>. Legacy JBoss AS (4-6) is launched via <code>bin/run.jar</code>.
+        Does not require the (retired) bundled JBoss plugin. Provides full control over the Java command line with a clean
+        run configuration UI.</p>
 
         <h3>Features</h3>
         <ul>
+            <li><b>Direct Java launch</b> — starts WildFly via <code>java -jar jboss-modules.jar</code>,
+                no shell scripts involved</li>
             <li><b>Profile selector</b> — pick any XML configuration from <code>standalone/configuration/</code>
                 with auto-detection, or type a custom profile name</li>
             <li><b>Memory settings</b> — configure <code>-Xms</code> and <code>-Xmx</code> directly in the UI
                 with input validation (Xmx &ge; Xms)</li>
             <li><b>System properties table</b> — add, edit, and remove custom <code>-D</code> parameters
                 passed to the WildFly process</li>
-            <li><b>Live command preview</b> — see the resulting <code>JAVA_OPTS</code> and launch command
-                update in real time as you change settings</li>
+            <li><b>Live command preview</b> — see the full <code>java</code> command update in real time</li>
+            <li><b>Deployment</b> — deploy WAR, EAR, JAR files or exploded directories to
+                <code>standalone/deployments/</code> before server start</li>
+            <li><b>Logs</b> — automatic tailing of WildFly's <code>server.log</code></li>
+            <li><b>Debug support</b> — full debug integration via IntelliJ's standard debug executor</li>
         </ul>
 
-        <p>All settings are persisted per run configuration and injected via both
-        <code>JAVA_OPTS</code> and JVM parameters, so they work whether WildFly is launched
-        through <code>standalone.sh</code> or directly.</p>
-
-        <p>Requires IntelliJ IDEA Ultimate with the bundled JBoss/WildFly plugin enabled.</p>
+        <p>Works with IntelliJ IDEA Community and Ultimate editions.</p>
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.java</depends>
-    <depends>com.intellij.javaee</depends>
-    <depends>com.intellij.javaee.app.servers.integration</depends>
-    <depends>JBoss</depends>
 
     <resource-bundle>messages.MyMessageBundle</resource-bundle>
 
     <extensions defaultExtensionNs="com.intellij">
-        <runConfigurationExtension implementation="ro.gs1.idea.wildflyextended.WildFlyExtRunConfigExtension"/>
+        <configurationType implementation="ro.gs1.idea.wildflyextended.WildFlyExtRunConfigurationType"/>
     </extensions>
 </idea-plugin>

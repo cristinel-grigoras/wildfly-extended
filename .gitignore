@@ -44,3 +44,6 @@ bin/
 
 ### Project temp ###
 temp/
+
+### Claude ###
+CLAUDE.md
