@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "ro.gs1.idea"
-version = "2.0.0"
+version = "2.0.1"
 
 repositories {
     mavenCentral()
@@ -37,6 +37,11 @@ intellijPlatform {
         }
 
         changeNotes = """
+            <h3>2.0.1</h3>
+            <ul>
+                <li>Compatibility with IntelliJ IDEA 2026.3: replaced an API scheduled for removal
+                    (WildFly home folder chooser)</li>
+            </ul>
             <h3>2.0.0</h3>
             <ul>
                 <li><b>No JBoss plugin dependency</b> — the retired bundled JBoss/WildFly plugin is replaced by
